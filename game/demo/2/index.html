@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#05060b" />
+    <meta
+      name="description"
+      content="คทาแห่งเงามืด — เกม 3D ผจญภัยมุมมองบุคคลที่สามด้วย three.js ตามหาคทาให้ทันก่อนพิธีกรรมสำเร็จ"
+    />
+    <title>คทาแห่งเงามืด — The Wand of Shadows</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090a15'/%3E%3Cpath d='M32 6l5 18 18 8-18 8-5 18-5-18-18-8 18-8z' fill='%23e9c986'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fff3d6'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-state="title">
+    <div id="app"></div>
+
+    <div id="hud" aria-hidden="true">
+      <div class="objective-card">
+        <div class="objective-eyebrow">
+          <span class="objective-diamond">◆</span>
+          <span>OBJECTIVE</span>
+        </div>
+        <div class="objective-title" id="objectiveTitle">ตามหาคทาแห่งเงามืด</div>
+        <div class="objective-detail" id="objectiveDetail">ไปให้ถึงแท่นบูชาในป่าก่อนพิธีกรรมสำเร็จ</div>
+        <div class="objective-distance" id="objectiveDistance">0 ม.</div>
+        <div class="phase-badge" id="phaseBadge">PHASE I · THE SEARCH</div>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-label" id="timerLabel">เวลาก่อนพิธีกรรมสำเร็จ</div>
+        <div class="timer" id="timer">03:00</div>
+        <div class="timer-rule"></div>
+      </div>
+
+      <div class="compass" aria-hidden="true">
+        <div class="compass-ring"></div>
+        <div class="compass-inner"></div>
+        <div class="compass-needle" id="compassNeedle"><span>◆</span></div>
+        <div class="compass-distance" id="compassDistance">0 ม.</div>
+        <div class="compass-label" id="compassLabel">คทา</div>
+      </div>
+
+      <div class="vitals-panel">
+        <div class="vital health">
+          <div class="vital-head"><span>VITALITY</span><span id="healthText">100</span></div>
+          <div class="vital-track"><div class="vital-fill" id="healthFill"></div></div>
+        </div>
+        <div class="vital mana">
+          <div class="vital-head"><span>MANA</span><span id="manaText">100</span></div>
+          <div class="vital-track"><div class="vital-fill" id="manaFill"></div></div>
+        </div>
+        <div class="vital stamina">
+          <div class="vital-head"><span>STAMINA</span><span id="staminaText">100</span></div>
+          <div class="vital-track"><div class="vital-fill" id="staminaFill"></div></div>
+        </div>
+      </div>
+
+      <div class="spell-bar">
+        <div class="spell locked" id="spellBolt">
+          <div class="spell-cd" id="boltCd"></div>
+          <div class="spell-key">LMB</div>
+          <div class="spell-icon">✦</div>
+          <div class="spell-name">ARCANE BOLT</div>
+          <div class="spell-cost">8 MANA</div>
+          <div class="spell-lock">LOCKED</div>
+        </div>
+        <div class="spell locked" id="spellNova">
+          <div class="spell-cd" id="novaCd"></div>
+          <div class="spell-key">RMB</div>
+          <div class="spell-icon">◉</div>
+          <div class="spell-name">ASTRAL NOVA</div>
+          <div class="spell-cost">34 MANA</div>
+          <div class="spell-lock">LOCKED</div>
+        </div>
+      </div>
+
+      <div class="interact-prompt" id="interactPrompt">
+        <span class="interact-key">E</span>
+        <span id="promptText">รับคทาแห่งเงามืด</span>
+      </div>
+
+      <div class="toast" id="toast">
+        <div class="toast-title" id="toastTitle"></div>
+        <div class="toast-sub" id="toastSub"></div>
+      </div>
+
+      <div class="reticle" id="reticle"><span></span></div>
+      <div class="vignette" id="vignette"></div>
+      <div class="flash" id="flash"></div>
+      <div class="mute-note" id="muteNote">เสียง: เปิด (M)</div>
+    </div>
+
+    <div class="overlay visible" id="overlay">
+      <section class="screen title-screen active" id="screen-title">
+        <div class="title-rune" aria-hidden="true"></div>
+        <div class="title-content">
+          <div class="eyebrow">A THREE.JS DARK FANTASY</div>
+          <h1>คทาแห่งเงามืด</h1>
+          <div class="title-english">THE WAND OF SHADOWS</div>
+          <div class="title-rule"><span>✦</span></div>
+          <p class="lore">
+            พิธีกรรมต้องสาปกำลังจะสมบูรณ์ในอีก <strong>3 นาที</strong> เจ้าคือพ่อมดคนสุดท้ายที่ยังเหลืออยู่
+            แต่คทาของเจ้ากลับถูกขังไว้ที่แท่นบูชาในใจกลางป่าเงามืด — และป่านั้นไม่ต้อนรับผู้มาเยือน
+          </p>
+          <p class="lore secondary">
+            เจ้าไม่มีเวทมนตร์ต่อสู้จนกว่าจะได้คทาคืน จงวิ่ง หลบ และเอาชีวิตรอด
+            แล้วนำคทาไปยังประตูมิติก่อนที่เงามืดจะกลืนกินทุกสิ่ง
+          </p>
+
+          <div class="mission-chips">
+            <div class="mission-chip"><span class="chip-icon">◷</span><span>3:00 นาที</span></div>
+            <div class="mission-chip"><span class="chip-icon">✧</span><span>ยังร่ายเวทไม่ได้</span></div>
+            <div class="mission-chip danger-chip"><span class="chip-icon">☠</span><span>ป่าจะเปลี่ยนหลังได้คทา</span></div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>เคลื่อนที่</span></div>
+            <div class="control"><span class="keys"><kbd>SHIFT</kbd></span><span>วิ่ง</span></div>
+            <div class="control"><span class="keys"><kbd>SPACE</kbd></span><span>กระโดด</span></div>
+            <div class="control"><span class="keys"><kbd>MOUSE</kbd></span><span>มองรอบตัว</span></div>
+            <div class="control"><span class="keys"><kbd>LMB</kbd><kbd>RMB</kbd></span><span>ร่ายเวท (หลังได้คทา)</span></div>
+            <div class="control"><span class="keys"><kbd>E</kbd><kbd>M</kbd></span><span>เก็บของ / เปิด-ปิดเสียง</span></div>
+          </div>
+
+          <button class="primary-btn" id="startBtn">
+            <span class="btn-glyph">✦</span>
+            <span>เข้าสู่ป่าเงามืด</span>
+          </button>
+          <div class="title-footnote">แนะนำให้เล่นด้วยคีย์บอร์ดและเมาส์ · กด ESC เพื่อหยุดชั่วคราว</div>
+        </div>
+      </section>
+
+      <section class="screen pause-screen" id="screen-pause">
+        <div class="modal-panel">
+          <div class="eyebrow">THE FOREST WAITS</div>
+          <h2>หยุดชั่วคราว</h2>
+          <p class="modal-copy">เงามืดยังคงคืบคลานอยู่ตรงนั้น เวลาจะเดินต่อเมื่อเจ้ากลับไป</p>
+          <div class="modal-actions">
+            <button class="primary-btn" id="resumeBtn"><span class="btn-glyph">✦</span><span>กลับสู่ป่า</span></button>
+            <button class="ghost-btn" id="pauseRestart">เริ่มใหม่</button>
+          </div>
+          <div class="modal-hint">กด ESC อีกครั้งหลังกลับเข้าสู่เกมเพื่อหยุดชั่วคราว</div>
+        </div>
+      </section>
+
+      <section class="screen end-screen" id="screen-end">
+        <div class="modal-panel end-panel">
+          <div class="eyebrow" id="endKicker">THE VEIL PARTS</div>
+          <h2 id="endTitle">ผ่านสู่ดินแดนถัดไป</h2>
+          <p class="modal-copy" id="endReason"></p>
+          <div class="end-stats" id="endStats"></div>
+          <div class="modal-actions">
+            <button class="primary-btn" id="endRestart"><span class="btn-glyph">✦</span><span>เริ่มบทใหม่</span></button>
+          </div>
+          <div class="modal-hint">ขอบคุณที่เล่น คทาแห่งเงามืด</div>
+        </div>
+      </section>
+    </div>
+
+    <noscript>เกมนี้ต้องเปิดใช้งาน JavaScript</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
